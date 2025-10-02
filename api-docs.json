@@ -6893,39 +6893,57 @@
           "tenantName"
         ]
       },
-      "TeamModel": {
+      "Contacts": {
         "properties": {
-          "teamname": {
-            "type": "string",
-            "pattern": "^[a-zA-z 0-9]*$"
-          },
-          "teammail": {
+          "mail": {
             "type": "string"
           },
-          "teamphone": {
+          "phone": {
             "type": "string",
             "pattern": "(^$|[+]{0,1}[0-9]*)"
           },
-          "contactperson": {
+          "contactPerson": {
             "type": "string",
             "pattern": "^[A-Za-zÀ-ÖØ-öø-ÿ' ]*$"
-          },
-          "tenantId": {
+          }
+        },
+        "required": [
+          "contactPerson",
+          "phone"
+        ]
+      },
+      "Tenant": {
+        "properties": {
+          "id": {
             "type": "integer",
             "format": "int32"
           },
-          "teamId": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "TeamModel": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-zA-z 0-9]*$"
+          },
+          "contacts": {
+            "$ref": "#/components/schemas/Contacts"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/Tenant"
+          },
+          "id": {
             "type": "integer",
             "format": "int32"
           },
           "app": {
             "type": "string"
           },
-          "showDeleteTeam": {
+          "showDelete": {
             "type": "boolean"
-          },
-          "tenantName": {
-            "type": "string"
           },
           "envList": {
             "type": "array",
@@ -6935,9 +6953,8 @@
           }
         },
         "required": [
-          "contactperson",
-          "teamname",
-          "teamphone"
+          "contacts",
+          "name"
         ]
       },
       "SyncTopicUpdates": {
