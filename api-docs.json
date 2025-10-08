@@ -6669,10 +6669,13 @@
           "username": {
             "type": "string",
             "maxLength": 300,
-            "minLength": 6
+            "minLength": 6,
+            "pattern": "^[A-Za-z]+$"
           },
           "role": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^(?!ROLE_).*$",
+            "description": "User role name must NOT start with 'ROLE_'"
           },
           "userPassword": {
             "type": "string"
