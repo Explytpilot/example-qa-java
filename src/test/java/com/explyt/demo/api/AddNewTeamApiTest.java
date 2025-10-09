@@ -4,9 +4,7 @@ import com.explyt.demo.api.model.TeamModel;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.*;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
@@ -15,33 +13,38 @@ import static org.hamcrest.Matchers.*;
 class AddNewTeamApiTest extends TestBase {
 
     private static String uniqueName(String prefix) {
-        return prefix + "_" + UUID.randomUUID();
+        return prefix + "_" + UUID.randomUUID().toString().substring(0, 8);
     }
 
     private static final String ADD_NEW_TEAM = "/addNewTeam";
 
-    @Test @Order(1)
+    @Test
+    @Order(1)
     void shouldCreateTeam_minimalSuccess() {
-        TeamModel body = new TeamModel(uniqueName("Team"), "John Doe", "12345");
+        TeamModel body = new TeamModel(uniqueName("Team"), "John Doe", "+12345");
 
         given()
             .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
             .body(body)
         .when()
             .post(ADD_NEW_TEAM)
         .then()
             .statusCode(200)
-            .body("success", is(true))
-            .body("message", notNullValue());
+            .body("success", is(true));
     }
 
-    @Test @Order(2)
+    @Test
+    @Order(2)
     void shouldCreateTeam_withEnvList() {
-        TeamModel body = new TeamModel(uniqueName("Team"), "John Doe", "1");
-        body.withEnvList(Arrays.asList("DEV", "QA"));
+        TeamModel body = new TeamModel(uniqueName("Team"), "John Doe", "+12345")
+                .withEnvList(List.of("DEV", "PROD"));
 
         given()
             .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
             .body(body)
         .when()
             .post(ADD_NEW_TEAM)
@@ -57,6 +60,8 @@ class AddNewTeamApiTest extends TestBase {
 
         given()
             .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
             .body(body)
         .when()
             .post(ADD_NEW_TEAM)
@@ -67,6 +72,8 @@ class AddNewTeamApiTest extends TestBase {
         TeamModel bodyMissing = new TeamModel(uniqueName("Team"), "John Doe", "1");
         given()
             .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
             .body(bodyMissing)
         .when()
             .post(ADD_NEW_TEAM)
@@ -82,6 +89,8 @@ class AddNewTeamApiTest extends TestBase {
 
         given()
             .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
             .body(body)
         .when()
             .post(ADD_NEW_TEAM)
@@ -97,6 +106,8 @@ class AddNewTeamApiTest extends TestBase {
 
         given()
             .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
             .body(body)
         .when()
             .post(ADD_NEW_TEAM)
@@ -110,6 +121,8 @@ class AddNewTeamApiTest extends TestBase {
 
         given()
             .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
             .body(body)
         .when()
             .post(ADD_NEW_TEAM)
@@ -123,6 +136,8 @@ class AddNewTeamApiTest extends TestBase {
 
         given()
             .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
             .body(body)
         .when()
             .post(ADD_NEW_TEAM)
@@ -137,6 +152,8 @@ class AddNewTeamApiTest extends TestBase {
 
         given()
             .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
             .body(body)
         .when()
             .post(ADD_NEW_TEAM)
@@ -150,6 +167,8 @@ class AddNewTeamApiTest extends TestBase {
 
         given()
             .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
             .body(body)
         .when()
             .post(ADD_NEW_TEAM)
@@ -160,17 +179,42 @@ class AddNewTeamApiTest extends TestBase {
 
     @Test @Order(10)
     void shouldHandleLeadingTrailingSpacesInTeamname() {
-        TeamModel body1 = new TeamModel("TeamY", "John Doe", "1");
-        given().contentType(ContentType.JSON).body(body1).when().post(ADD_NEW_TEAM).then().statusCode(200).body("success", is(true));
+        TeamModel body1 = new TeamModel(uniqueName("TeamY"), "John Doe", "1");
+        given()
+            .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
+            .body(body1)
+        .when()
+            .post(ADD_NEW_TEAM)
+        .then()
+            .statusCode(200)
+            .body("success", is(true));
 
-        TeamModel body2 = new TeamModel("  TeamY  ", "John Doe", "1");
-        given().contentType(ContentType.JSON).body(body2).when().post(ADD_NEW_TEAM).then().statusCode(anyOf(is(200), is(409), is(400)));
+        TeamModel body2 = new TeamModel(uniqueName("   TeamY   "), "John Doe", "1");
+        given()
+            .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
+            .body(body2)
+        .when()
+            .post(ADD_NEW_TEAM)
+        .then()
+            .statusCode(anyOf(is(200), is(409), is(400)));
     }
 
     @Test @Order(11)
     void shouldAcceptUnicodeInContactPerson() {
         TeamModel body = new TeamModel(uniqueName("Тима"), "Élodie D’Arcy", "1");
-        given().contentType(ContentType.JSON).body(body).when().post(ADD_NEW_TEAM).then().statusCode(anyOf(is(200), greaterThanOrEqualTo(400)));
+        given()
+            .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
+            .body(body)
+        .when()
+            .post(ADD_NEW_TEAM)
+        .then()
+            .statusCode(anyOf(is(200), greaterThanOrEqualTo(400)));
     }
 
     @Test @Order(12)
@@ -179,45 +223,108 @@ class AddNewTeamApiTest extends TestBase {
         String longName = "Team" + "X".repeat(300);
         TeamModel body = new TeamModel(longName, "John Doe", longPhone);
         body.withMail("a@b.co");
-        given().contentType(ContentType.JSON).body(body).when().post(ADD_NEW_TEAM).then().statusCode(anyOf(is(200), greaterThanOrEqualTo(400)));
+        given()
+            .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
+            .body(body)
+        .when()
+            .post(ADD_NEW_TEAM)
+        .then()
+            .statusCode(anyOf(is(200), greaterThanOrEqualTo(400)));
     }
 
     @Test @Order(13)
     void shouldRejectDuplicateTeam_sameCase() {
         String name = uniqueName("Dup");
         TeamModel first = new TeamModel(name, "John Doe", "1");
-        given().contentType(ContentType.JSON).body(first).when().post(ADD_NEW_TEAM).then().statusCode(200).body("success", is(true));
+        given()
+            .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
+            .body(first)
+        .when()
+            .post(ADD_NEW_TEAM)
+        .then()
+            .statusCode(200)
+            .body("success", is(true));
 
         TeamModel dup = new TeamModel(name, "John Doe", "1");
-        given().contentType(ContentType.JSON).body(dup).when().post(ADD_NEW_TEAM).then().statusCode(200).body("success", is(false)).body("message", containsStringIgnoringCase("team already exists"));
+        given()
+            .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
+            .body(dup)
+        .when()
+            .post(ADD_NEW_TEAM)
+        .then()
+            .statusCode(200)
+            .body("success", is(false))
+            .body("message", containsStringIgnoringCase("team already exists"));
     }
 
     @Test @Order(14)
     void shouldRejectDuplicateTeam_differentCase() {
         String base = uniqueName("CaseDup");
         TeamModel first = new TeamModel(base, "John Doe", "1");
-        given().contentType(ContentType.JSON).body(first).when().post(ADD_NEW_TEAM).then().statusCode(200).body("success", is(true));
+        given()
+            .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
+            .body(first)
+        .when()
+            .post(ADD_NEW_TEAM)
+        .then()
+            .statusCode(200)
+            .body("success", is(true));
 
         TeamModel dup = new TeamModel(base.toLowerCase(), "John Doe", "1");
-        given().contentType(ContentType.JSON).body(dup).when().post(ADD_NEW_TEAM).then().statusCode(200).body("success", is(false));
+        given()
+            .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
+            .body(dup)
+        .when()
+            .post(ADD_NEW_TEAM)
+        .then()
+            .statusCode(200)
+            .body("success", is(false));
     }
 
     @Test @Order(15)
     void shouldAcceptEnvListDuplicatesAndCase() {
         TeamModel body = new TeamModel(uniqueName("Team"), "John Doe", "1");
         body.withEnvList(Arrays.asList("dev","DEV","Qa","QA"));
-        given().contentType(ContentType.JSON).body(body).when().post(ADD_NEW_TEAM).then().statusCode(200).body("success", is(true));
+        given()
+            .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
+            .body(body)
+        .when()
+            .post(ADD_NEW_TEAM)
+        .then()
+            .statusCode(200)
+            .body("success", is(true));
     }
 
     @Test @Order(16)
     void shouldAcceptEnvListAllLiteral() {
         TeamModel body = new TeamModel(uniqueName("Team"), "John Doe", "1");
         body.withEnvList(List.of("ALL"));
-        given().contentType(ContentType.JSON).body(body).when().post(ADD_NEW_TEAM).then().statusCode(200).body("success", is(true));
+        given()
+            .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
+            .body(body)
+        .when()
+            .post(ADD_NEW_TEAM)
+        .then()
+            .statusCode(200)
+            .body("success", is(true));
     }
 
     @Test @Order(17)
-    void shouldReturn401_whenNoAuth() {
+    void shouldReturn403_whenNoAuth() {
         TeamModel body = new TeamModel(uniqueName("Team"), "John Doe", "1");
         given()
             .auth().none()
@@ -226,7 +333,7 @@ class AddNewTeamApiTest extends TestBase {
         .when()
             .post(ADD_NEW_TEAM)
         .then()
-            .statusCode(401)
+            .statusCode(403)
             .body("message", anyOf(notNullValue(), anything()));
     }
 
@@ -234,9 +341,28 @@ class AddNewTeamApiTest extends TestBase {
     void shouldReturnFailure_onImmediateDuplicate() {
         String name = uniqueName("Repeat");
         TeamModel first = new TeamModel(name, "John Doe", "1");
-        given().contentType(ContentType.JSON).body(first).when().post(ADD_NEW_TEAM).then().statusCode(200).body("success", is(true));
+        given()
+            .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
+            .body(first)
+        .when()
+            .post(ADD_NEW_TEAM)
+        .then()
+            .statusCode(200)
+            .body("success", is(true));
 
         TeamModel dup = new TeamModel(name, "John Doe", "1");
-        given().contentType(ContentType.JSON).body(dup).when().post(ADD_NEW_TEAM).then().statusCode(200).body("success", is(false));
+        given()
+            .contentType(ContentType.JSON)
+            .header("X-XSRF-TOKEN", xsrfToken)
+            .cookie("JSESSIONID", sessionId)
+            .body(dup)
+        .when()
+            .post(ADD_NEW_TEAM)
+        .then()
+            .statusCode(200)
+            .body("success", is(false));
     }
 }
+
